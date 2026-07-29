@@ -93,3 +93,18 @@ dotnet run --project .\SmokeTests\CicadaVpnSwitcher.SmokeTests.csproj -c Release
 ## Лицензия
 
 [MIT](LICENSE)
+
+## Code signing policy
+
+The project's [code signing policy](CODE_SIGNING_POLICY.md) describes the
+maintainer roles, release approval process, and privacy commitments used for
+signed releases.
+
+Free code signing provided by [SignPath.io](https://signpath.io/), certificate
+by [SignPath Foundation](https://signpath.org/).
+
+The current `v1.0.0` release is unsigned. Future release artifacts will be
+signed only after the project is accepted by SignPath Foundation and the
+corresponding signing request is approved.
+
+See the project's [privacy policy](PRIVACY.md).
