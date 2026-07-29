@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>CICADA VPN Switcher</AssemblyName>
+    <RootNamespace>CicadaVpnSwitcher</RootNamespace>
+    <ApplicationIcon>Assets\cicada-vpn-switcher.ico</ApplicationIcon>
+    <Version>1.0.0</Version>
+    <Company>CICADA</Company>
+    <Product>CICADA VPN Switcher</Product>
+    <Description>One-key AmneziaVPN connection switcher for Windows.</Description>
+    <PublishSingleFile>true</PublishSingleFile>
+    <SelfContained>true</SelfContained>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="SmokeTests\**\*.cs" />
+  </ItemGroup>
+</Project>

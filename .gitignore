@@ -1,0 +1,31 @@
+# Build output
+**/bin/
+**/obj/
+publish/
+artifacts/
+
+# IDE and user-local files
+.vs/
+.vscode/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Test artifacts
+SmokeTests/hook-marker.txt
+TestResults/
+*.trx
+coverage/
+
+# Generated image source used only during icon creation
+Assets/cicada-vpn-switcher-chroma.png
+
+# Local settings and logs must never be committed
+settings.json
+*.log
+
+# OS files
+Thumbs.db
+Desktop.ini
+.DS_Store
