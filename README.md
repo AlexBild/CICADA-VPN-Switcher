@@ -112,8 +112,8 @@ signed releases.
 Free code signing provided by [SignPath.io](https://signpath.io/), certificate
 by [SignPath Foundation](https://signpath.org/).
 
-The current `v1.0.0` release is unsigned. Future release artifacts will be
-signed only after the project is accepted by SignPath Foundation and the
-corresponding signing request is approved.
+Releases published before SignPath Foundation acceptance, including `v1.0.0`
+and `v1.1.0`, are unsigned. Future release artifacts will be signed only after
+the project is accepted and the corresponding signing request is approved.
 
 See the project's [privacy policy](PRIVACY.md).
