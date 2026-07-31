@@ -15,6 +15,7 @@
 - выбор одиночной функциональной клавиши или сочетания с `Ctrl`, `Alt` и `Shift`;
 - подавление прежнего действия выбранной клавиши, пока программа запущена;
 - подключение и отключение AmneziaVPN;
+- автоматическое закрытие окна AmneziaVPN после успешного подключения;
 - значок состояния и меню в системном трее;
 - переназначение горячей клавиши;
 - автоматический запуск вместе с Windows;
@@ -32,7 +33,7 @@
 ## Установка
 
 1. Откройте раздел [Releases](../../releases/latest).
-2. Скачайте `CICADA-VPN-Switcher-Setup-v1.0.0.exe`.
+2. Скачайте `CICADA-VPN-Switcher-Setup-v1.1.0.exe`.
 3. При необходимости сравните SHA-256 с файлом `SHA256.txt`.
 4. Запустите установщик.
 5. Выберите горячую клавишу и номер подключения.
@@ -40,6 +41,14 @@
 
 По умолчанию используется подключение с индексом `0`. Индексация начинается с
 нуля: первое подключение — `0`, второе — `1`, четвёртое — `3`.
+
+## Обновление
+
+Скачайте новый установщик из раздела [Releases](../../releases/latest) и
+запустите его. Установщик закроет предыдущую версию CICADA VPN Switcher,
+заменит её новой и снова запустит программу. Выбранная горячая клавиша,
+номер подключения и настройка автозапуска сохранятся. Работающий процесс
+AmneziaVPN и VPN-туннель при обновлении не завершаются.
 
 ## Как работает перехват клавиши
 
@@ -103,8 +112,8 @@ signed releases.
 Free code signing provided by [SignPath.io](https://signpath.io/), certificate
 by [SignPath Foundation](https://signpath.org/).
 
-The current `v1.0.0` release is unsigned. Future release artifacts will be
-signed only after the project is accepted by SignPath Foundation and the
-corresponding signing request is approved.
+Releases published before SignPath Foundation acceptance, including `v1.0.0`
+and `v1.1.0`, are unsigned. Future release artifacts will be signed only after
+the project is accepted and the corresponding signing request is approved.
 
 See the project's [privacy policy](PRIVACY.md).

@@ -9,9 +9,9 @@ CICADA VPN Switcher release artifacts are built from the public source
 repository. Signed releases will use an automated and verifiable build process
 connected to the repository. Every signing request requires manual approval.
 
-The current `v1.0.0` release predates SignPath Foundation acceptance and is
-unsigned. This policy applies to artifacts signed after the project has been
-accepted and its SignPath configuration has been activated.
+Releases published before SignPath Foundation acceptance, including `v1.0.0`
+and `v1.1.0`, are unsigned. This policy applies to artifacts signed after the
+project has been accepted and its SignPath configuration has been activated.
 
 ## Team roles
 

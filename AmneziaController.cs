@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.IO.Pipes;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
 
@@ -17,6 +18,7 @@ internal enum VpnState
 internal sealed class AmneziaController
 {
     private const string PipeName = "amneziavpn";
+    private const int SwHide = 0;
     private static readonly Version MinimumCliVersion = new(4, 8, 12, 9);
 
     public static string? FindExecutable()
@@ -145,6 +147,79 @@ internal sealed class AmneziaController
         Process.Start(startInfo);
     }
 
+    public async Task<bool> HideMainWindowAsync(
+        string executablePath,
+        CancellationToken cancellationToken = default)
+    {
+        ValidateExecutable(executablePath);
+
+        string expectedPath = Path.GetFullPath(executablePath);
+        bool foundExpectedProcess = false;
+
+        // Qt can take a moment to publish its top-level window handle. Retry after
+        // the VPN reports Connected, then request a normal close. AmneziaVPN handles
+        // WM_CLOSE by hiding its window while keeping the process and tunnel alive.
+        for (int attempt = 0; attempt < 16; attempt++)
+        {
+            foreach (Process process in Process.GetProcessesByName("AmneziaVPN"))
+            {
+                try
+                {
+                    string? processPath = process.MainModule?.FileName;
+                    if (processPath is null ||
+                        !string.Equals(
+                            Path.GetFullPath(processPath),
+                            expectedPath,
+                            StringComparison.OrdinalIgnoreCase))
+                    {
+                        continue;
+                    }
+
+                    foundExpectedProcess = true;
+                    process.Refresh();
+                    nint window = process.MainWindowHandle;
+                    if (window == 0)
+                    {
+                        continue;
+                    }
+
+                    bool closeRequested = process.CloseMainWindow();
+                    if (closeRequested)
+                    {
+                        await Task.Delay(350, cancellationToken);
+                        process.Refresh();
+                        window = process.MainWindowHandle;
+                    }
+
+                    // Fallback for a window that ignores WM_CLOSE. This does not
+                    // terminate AmneziaVPN and therefore does not stop the VPN.
+                    if (window != 0)
+                    {
+                        ShowWindowAsync(window, SwHide);
+                    }
+
+                    return true;
+                }
+                catch (InvalidOperationException)
+                {
+                }
+                catch (System.ComponentModel.Win32Exception)
+                {
+                }
+                finally
+                {
+                    process.Dispose();
+                }
+            }
+
+            await Task.Delay(250, cancellationToken);
+        }
+
+        // A matching process with no visible main window is already in the desired
+        // background state.
+        return foundExpectedProcess;
+    }
+
     public static void ValidateExecutable(string executablePath)
     {
         if (string.IsNullOrWhiteSpace(executablePath) || !File.Exists(executablePath))
@@ -177,4 +252,8 @@ internal sealed class AmneziaController
         await stream.WriteAsync(data, cancellationToken);
         await stream.FlushAsync(cancellationToken);
     }
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool ShowWindowAsync(nint hWnd, int nCmdShow);
 }

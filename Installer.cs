@@ -26,11 +26,15 @@ internal static class Installer
 
     public static void InstallInteractive()
     {
+        bool isUpdate = File.Exists(InstalledExecutable);
         DialogResult answer = MessageBox.Show(
-            "Установить CICADA VPN Switcher?\n\n" +
-            "Программа будет установлена только для текущего пользователя, добавлена в автозапуск Windows " +
-            "и откроет окно выбора горячей клавиши.",
-            $"Установка — {AppInfo.Name}",
+            isUpdate
+                ? $"Обновить CICADA VPN Switcher до версии {AppInfo.Version}?\n\n" +
+                  "Запущенная версия будет закрыта, настройки и выбранная горячая клавиша сохранятся."
+                : "Установить CICADA VPN Switcher?\n\n" +
+                  "Программа будет установлена только для текущего пользователя, добавлена в автозапуск Windows " +
+                  "и откроет окно выбора горячей клавиши.",
+            $"{(isUpdate ? "Обновление" : "Установка")} — {AppInfo.Name}",
             MessageBoxButtons.OKCancel,
             MessageBoxIcon.Question);
 
@@ -39,17 +43,21 @@ internal static class Installer
         try
         {
             Directory.CreateDirectory(InstallDirectory);
+            StopInstalledInstance();
             File.Copy(Application.ExecutablePath, InstalledExecutable, true);
 
             EnsureRegistration();
-            var initialSettings = AppSettings.Load();
-            initialSettings.StartWithWindows = true;
-            initialSettings.ApplyAutostart();
+            if (!isUpdate)
+            {
+                var initialSettings = AppSettings.Load();
+                initialSettings.StartWithWindows = true;
+                initialSettings.ApplyAutostart();
+            }
 
             Process.Start(new ProcessStartInfo
             {
                 FileName = InstalledExecutable,
-                Arguments = "--first-run",
+                Arguments = isUpdate ? "" : "--first-run",
                 WorkingDirectory = InstallDirectory,
                 UseShellExecute = true
             });
@@ -61,6 +69,44 @@ internal static class Installer
                 AppInfo.Name,
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Error);
+        }
+    }
+
+    private static void StopInstalledInstance()
+    {
+        string expectedPath = Path.GetFullPath(InstalledExecutable);
+        string processName = Path.GetFileNameWithoutExtension(InstalledExecutable);
+
+        foreach (Process process in Process.GetProcessesByName(processName))
+        {
+            try
+            {
+                if (process.Id == Environment.ProcessId)
+                {
+                    continue;
+                }
+
+                string? processPath = process.MainModule?.FileName;
+                if (processPath is null ||
+                    !string.Equals(
+                        Path.GetFullPath(processPath),
+                        expectedPath,
+                        StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
+                process.Kill(false);
+                if (!process.WaitForExit(5_000))
+                {
+                    throw new InvalidOperationException(
+                        "Не удалось закрыть предыдущую версию CICADA VPN Switcher.");
+                }
+            }
+            finally
+            {
+                process.Dispose();
+            }
         }
     }
 

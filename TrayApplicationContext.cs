@@ -193,11 +193,17 @@ internal sealed class TrayApplicationContext : ApplicationContext
                 ShowBalloon("AmneziaVPN", "Подключаю VPN…", ToolTipIcon.Info);
                 await _controller.ConnectAsync(_settings.AmneziaPath, _settings.ConnectionIndex);
                 bool connectedNow = await WaitForStateAsync(true, TimeSpan.FromSeconds(35));
+                bool windowHidden = !connectedNow ||
+                    await _controller.HideMainWindowAsync(_settings.AmneziaPath);
                 SetState(connectedNow ? VpnState.Connected : VpnState.Unknown);
                 ShowBalloon(
                     "AmneziaVPN",
-                    connectedNow ? "VPN подключён." : "AmneziaVPN запущена, но подключение ещё не подтверждено.",
-                    connectedNow ? ToolTipIcon.Info : ToolTipIcon.Warning);
+                    connectedNow
+                        ? windowHidden
+                            ? "VPN подключён. Окно AmneziaVPN закрыто."
+                            : "VPN подключён, но окно AmneziaVPN не удалось закрыть."
+                        : "AmneziaVPN запущена, но подключение ещё не подтверждено.",
+                    connectedNow && windowHidden ? ToolTipIcon.Info : ToolTipIcon.Warning);
             }
         }
         catch (Exception ex)
