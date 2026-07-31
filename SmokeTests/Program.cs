@@ -1,4 +1,40 @@
+using System.Diagnostics;
 using CicadaVpnSwitcher;
+
+if (args.Length == 1 && args[0] == "--hide-amnezia-window")
+{
+    string? executable = AmneziaController.FindExecutable();
+    if (string.IsNullOrWhiteSpace(executable) || !File.Exists(executable))
+    {
+        throw new InvalidOperationException("AmneziaVPN is not installed.");
+    }
+
+    var liveController = new AmneziaController();
+    bool? before = await liveController.IsConnectedAsync();
+    if (before != true)
+    {
+        throw new InvalidOperationException(
+            "Refusing live window test because the VPN is not confirmed connected.");
+    }
+
+    Process.Start(new ProcessStartInfo
+    {
+        FileName = executable,
+        UseShellExecute = true
+    });
+    await Task.Delay(2_000);
+
+    bool hidden = await liveController.HideMainWindowAsync(executable);
+    bool? after = await liveController.IsConnectedAsync();
+    if (!hidden || after != true)
+    {
+        throw new InvalidOperationException(
+            $"Live window test failed: hidden={hidden}, connectedAfter={after}.");
+    }
+
+    Console.WriteLine("LIVE_HIDE_OK: AmneziaVPN window closed; VPN remains connected.");
+    return;
+}
 
 if (args.Length == 2 && args[0] == "--hook-smoke")
 {

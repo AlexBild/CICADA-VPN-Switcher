@@ -61,5 +61,5 @@ internal static class Program
 internal static class AppInfo
 {
     public const string Name = "CICADA VPN Switcher";
-    public const string Version = "1.0.0";
+    public const string Version = "1.1.0";
 }
